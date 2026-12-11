@@ -1,0 +1,175 @@
+[
+  {
+    "id": "p1",
+    "title": "Pro One-Tap Pack",
+    "tag": "Best seller",
+    "brands": [
+      "Realme",
+      "Redmi/Poco",
+      "Samsung",
+      "Vivo"
+    ],
+    "ram": [
+      "4GB",
+      "6GB",
+      "8GB+"
+    ],
+    "price": 149,
+    "rating": 4.8,
+    "reviews": 1240,
+    "desc": "Tight Red Dot and a fast General curve for clean one-tap headshots at close and mid range.",
+    "vals": {
+      "general": "96",
+      "redDot": "94",
+      "scope2x": "91",
+      "scope4x": "88",
+      "sniper": "70",
+      "freeLook": "78",
+      "fireButton": "46",
+      "dpi": "480"
+    }
+  },
+  {
+    "id": "p2",
+    "title": "2GB/3GB Low-End Beast",
+    "tag": "Budget",
+    "brands": [
+      "Realme",
+      "Redmi/Poco",
+      "Vivo",
+      "Oppo"
+    ],
+    "ram": [
+      "2GB",
+      "3GB"
+    ],
+    "price": 49,
+    "rating": 4.6,
+    "reviews": 2310,
+    "desc": "Tuned for low-RAM phones that drop frames. Higher sensitivity so you still flick fast at 30 to 40 FPS.",
+    "vals": {
+      "general": "100",
+      "redDot": "98",
+      "scope2x": "95",
+      "scope4x": "92",
+      "sniper": "75",
+      "freeLook": "85",
+      "fireButton": "52",
+      "dpi": "400"
+    }
+  },
+  {
+    "id": "p3",
+    "title": "iPhone Smooth Headshot",
+    "tag": "iOS only",
+    "brands": [
+      "iPhone"
+    ],
+    "ram": [
+      "4GB",
+      "6GB",
+      "8GB+"
+    ],
+    "price": 199,
+    "rating": 4.9,
+    "reviews": 640,
+    "desc": "Smooth drag curve for 60/90 FPS iPhones. Slightly lower values to match the 120Hz touch response.",
+    "vals": {
+      "general": "88",
+      "redDot": "85",
+      "scope2x": "82",
+      "scope4x": "78",
+      "sniper": "62",
+      "freeLook": "70",
+      "fireButton": "44",
+      "dpi": "N/A (iOS)"
+    }
+  },
+  {
+    "id": "p4",
+    "title": "Custom DPI + Fire Button Size Pack",
+    "tag": "HUD + DPI",
+    "brands": [
+      "Realme",
+      "Redmi/Poco",
+      "Samsung",
+      "Vivo",
+      "Oppo",
+      "OnePlus"
+    ],
+    "ram": [
+      "3GB",
+      "4GB",
+      "6GB",
+      "8GB+"
+    ],
+    "price": 129,
+    "rating": 4.7,
+    "reviews": 890,
+    "desc": "Pairs a tested DPI with a resized Fire button so your thumb hits the target without covering the crosshair.",
+    "vals": {
+      "general": "92",
+      "redDot": "90",
+      "scope2x": "86",
+      "scope4x": "82",
+      "sniper": "68",
+      "freeLook": "74",
+      "fireButton": "38",
+      "dpi": "520"
+    }
+  },
+  {
+    "id": "p5",
+    "title": "Samsung Drag Master",
+    "tag": "Drag shots",
+    "brands": [
+      "Samsung"
+    ],
+    "ram": [
+      "4GB",
+      "6GB",
+      "8GB+"
+    ],
+    "price": 99,
+    "rating": 4.5,
+    "reviews": 480,
+    "desc": "High Red Dot for long vertical drags on Galaxy A and M series screens.",
+    "vals": {
+      "general": "90",
+      "redDot": "97",
+      "scope2x": "93",
+      "scope4x": "90",
+      "sniper": "72",
+      "freeLook": "80",
+      "fireButton": "50",
+      "dpi": "450"
+    }
+  },
+  {
+    "id": "p6",
+    "title": "OnePlus Flick King",
+    "tag": "High refresh",
+    "brands": [
+      "OnePlus",
+      "Vivo",
+      "Oppo"
+    ],
+    "ram": [
+      "8GB+"
+    ],
+    "price": 179,
+    "rating": 4.8,
+    "reviews": 370,
+    "desc": "Built for 90/120Hz AMOLED panels. Controlled flicks with minimal overshoot on 8GB+ phones.",
+    "vals": {
+      "general": "94",
+      "redDot": "92",
+      "scope2x": "90",
+      "scope4x": "85",
+      "sniper": "66",
+      "freeLook": "76",
+      "fireButton": "42",
+      "dpi": "560"
+    }
+  }
+]

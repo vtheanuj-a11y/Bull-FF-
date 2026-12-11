@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: headshot-lab
+    runtime: node
+    plan: starter
+    buildCommand: echo "no build step"
+    startCommand: node server.js
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: store-data
+      mountPath: /var/data
+      sizeGB: 1
