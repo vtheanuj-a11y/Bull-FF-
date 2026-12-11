@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c12">
+<meta name="description" content="Premium Free Fire sensitivity and HUD packs. One-tap headshot settings matched to your phone, paid by UPI.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Headshot Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: { bg:'var(--bg)', panel:'var(--panel)', panel2:'var(--panel2)', line:'var(--line)', fg:'var(--fg)', mute:'var(--mute)', fire:'var(--orange)', blood:'var(--red)', gold:'var(--gold)', ok:'var(--ok)' },
+    fontFamily: { display:['"Chakra Petch"','system-ui','sans-serif'], body:['Barlow','system-ui','sans-serif'] }
+  } }
+}
+</script>
+<style>
+html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: sticky HUD header, hero with device finder, 3-up pack grid, modal sheet, footer-toggled admin. Single dark look by design. */
+:root{--bg:#0a0c12;--panel:#11141c;--panel2:#171b26;--line:#262b3b;--fg:#eef0f6;--mute:#9099ae;--orange:#ff6a1a;--red:#ff3b30;--gold:#ffc233;--ok:#35d07f;--ink:#1b0c02;color-scheme:dark}
+html,body{background:var(--bg)}
+body{color:var(--fg);font-family:Barlow,system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+.wrap{max-width:72rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.boot{padding:3rem 16px;text-align:center;color:var(--mute)}
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:rgba(10,12,18,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(60rem 28rem at 85% -10%,rgba(255,106,26,.22),transparent 60%),radial-gradient(40rem 24rem at 0% 100%,rgba(255,59,48,.14),transparent 60%),var(--bg)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:44px 44px;opacity:.35;-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.grad{background:linear-gradient(100deg,var(--orange),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font-family:"Chakra Petch",system-ui,sans-serif;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:.75rem 1.1rem;min-height:44px;transition:transform .15s,filter .15s,border-color .15s,background .15s;cursor:pointer;border:1px solid transparent}
+.btn:active{transform:scale(.97)}
+.btn-fire{background:linear-gradient(135deg,#ff7a1f,#ffb02e);color:var(--ink)}
+.btn-fire:hover{filter:brightness(1.08)}
+.btn-ghost{background:var(--panel2);border-color:var(--line);color:var(--fg)}
+.btn-ghost:hover{border-color:var(--orange)}
+.btn-ok{background:rgba(53,208,127,.14);border-color:rgba(53,208,127,.5);color:var(--ok)}
+.btn-bad{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.5);color:#ff7a70}
+.btn-sm{min-height:36px;padding:.4rem .7rem;font-size:.78rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap;border:1px solid var(--line);background:var(--panel2);color:var(--mute);border-radius:999px;padding:.4rem .9rem;min-height:38px;font-weight:600;font-size:.92rem;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:var(--orange);color:var(--fg)}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,#ff7a1f,#ffb02e);border-color:transparent;color:var(--ink)}
+.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.7rem .8rem;color:var(--fg);font-size:16px;min-height:44px}
+.inp:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,106,26,.2)}
+.inp::placeholder{color:#5d6479}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:6px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem;min-width:0;animation:fadeUp .5s ease both;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(255,106,26,.6)}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.card::before{top:-1px;left:-1px;border-top:2px solid var(--orange);border-left:2px solid var(--orange)}
+.card::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold)}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:.4rem .6rem;font-size:.82rem;min-width:0}
+.slot b{font-family:"Chakra Petch",sans-serif;letter-spacing:.08em}
+.locked b{color:#4a5166}
+.open b{color:var(--gold)}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,5,8,.8);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));animation:fade .2s ease both}
+@media(min-width:640px){.overlay{align-items:center}}
+.sheet{width:100%;max-width:34rem;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;animation:pop .25s ease both;box-shadow:0 20px 80px rgba(255,106,26,.12)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,calc(env(safe-area-inset-bottom,0px) + 12px));z-index:70;background:var(--panel2);border:1px solid var(--orange);color:var(--fg);padding:.65rem 1rem;border-radius:6px;font-weight:600;animation:pop .2s ease both;max-width:calc(100vw - 32px)}
+.ring{animation:spin 24s linear infinite;transform-origin:50% 50%}
+.ring2{animation:spin 16s linear infinite reverse;transform-origin:50% 50%}
+.pulse{animation:glow 2.4s ease-in-out infinite}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);animation:sheen 2.8s ease-in-out infinite}
+.tbl{width:100%;min-width:760px;border-collapse:collapse;font-size:.9rem}
+.tbl th{text-align:left;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+.tbl td{padding:.7rem;border-bottom:1px solid var(--line);vertical-align:middle}
+.noscroll-x{overflow-x:auto}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes sheen{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div id="root"><p class="boot">Loading the armory...</p></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+const { useState, useMemo, useEffect, useRef } = React;
+const h = (type, props, ...kids) => {
+  if (props && (props.class !== undefined || props.for !== undefined)) {
+    const p = Object.assign({}, props);
+    if (p.class !== undefined) { p.className = p.class; delete p.class; }
+    if (p.for !== undefined) { p.htmlFor = p.for; delete p.for; }
+    props = p;
+  }
+  return React.createElement(type, props, ...kids);
+};
+const html = htm.bind(h);
+
+/* ---------- Icons (Lucide paths, inlined) ---------- */
+const ICONS = {
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  unlock:'<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  phone:'<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  image:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  crosshair:'<circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/>',
+  zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  sliders:'<line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  qr:'<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  arrow:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+};
+function Icon({ name, size = 18, cls = '', fill = 'none' }) {
+  return html`<svg class=${cls} width=${size} height=${size} viewBox="0 0 24 24" fill=${fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: ICONS[name] }} />`;
+}
+
+/* ---------- Data ---------- */
+const BRANDS = ['Realme', 'Redmi/Poco', 'Samsung', 'Vivo', 'Oppo', 'iPhone', 'OnePlus'];
+const RAMS = ['2GB', '3GB', '4GB', '6GB', '8GB+'];
+const FIELDS = [['general','General'],['redDot','Red Dot'],['scope2x','2x Scope'],['scope4x','4x Scope'],['sniper','Sniper Scope'],['freeLook','Free Look'],['fireButton','Fire Button Size'],['dpi','DPI']];
+
+/* ---------- Helpers ---------- */
+const KEY = 'headshot-lab-v1';
+function load(k, f) { try { const v = localStorage.getItem(KEY + ':' + k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }
+function save(k, v) { try { localStorage.setItem(KEY + ':' + k, JSON.stringify(v)); } catch (e) {} }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (e2) { return false; }
+  }
+}
+const brandText = (p) => p.brands.length >= 7 ? 'All brands' : p.brands.join(', ');
+const settingsText = (pack, order) => [
+  'FREE FIRE SENSITIVITY: ' + pack.title,
+  order && order.model ? 'Device: ' + order.model : null,
+  ...FIELDS.map(([k, l]) => l + ': ' + pack.vals[k])
+].filter(Boolean).join('\n');
+const fmtTime = (iso) => { try { return new Date(iso).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch (e) { return ''; } };
+
+function wrapLines(g, text, maxW) {
+  const words = text.split(' '); const lines = []; let line = '';
+  words.forEach(w => { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+  if (line) lines.push(line); return lines;
+}
+function makeCard(pack, order) {
+  const W = 720, H = 1020, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#10131c'); bg.addColorStop(1, '#1d0e08');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(W, 0, 10, W, 0, 560); rg.addColorStop(0, 'rgba(255,106,26,.38)'); rg.addColorStop(1, 'rgba(255,106,26,0)');
+  g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#ff6a1a'; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  g.fillStyle = '#ffc233'; g.font = '700 22px "Chakra Petch", sans-serif'; g.fillText('HEADSHOT LAB  /  FREE FIRE SENSITIVITY', 56, 88);
+  g.fillStyle = '#eef0f6'; g.font = '700 46px "Chakra Petch", sans-serif';
+  let y = 160; wrapLines(g, pack.title, W - 112).forEach(l => { g.fillText(l, 56, y); y += 56; });
+  g.fillStyle = '#9099ae'; g.font = '500 24px Barlow, sans-serif';
+  g.fillText(order && order.model ? 'Device: ' + order.model : brandText(pack), 56, y + 4);
+  y += 56;
+  FIELDS.forEach(([k, l], i) => {
+    const top = y + i * 92;
+    g.fillStyle = '#171b26'; g.fillRect(56, top, W - 112, 76);
+    g.fillStyle = '#ff6a1a'; g.fillRect(56, top, 5, 76);
+    g.fillStyle = '#9099ae'; g.font = '600 24px Barlow, sans-serif'; g.fillText(l.toUpperCase(), 84, top + 47);
+    g.fillStyle = '#ffc233'; g.font = '700 38px "Chakra Petch", sans-serif';
+    const v = String(pack.vals[k]); g.fillText(v, W - 84 - g.measureText(v).width, top + 52);
+  });
+  g.fillStyle = '#5d6479'; g.font = '500 20px Barlow, sans-serif';
+  g.fillText('Independent seller. Not affiliated with Garena.', 56, H - 56);
+  return c.toDataURL('image/png');
+}
+
+/* ---------- Small components ---------- */
+function Stars({ rating, reviews }) {
+  return html`<div class="flex items-center gap-1.5 text-sm">
+    <span class="text-gold flex"><${Icon} name="star" size=${15} fill="currentColor" /></span>
+    <b class="text-fg">${reviews ? rating.toFixed(1) : 'New'}</b>
+    ${reviews ? html`<span class="text-mute">(${reviews.toLocaleString('en-IN')})</span>` : null}
+  </div>`;
+}
+function Field({ label, id, error, children }) {
+  return html`<div>
+    <label for=${id} class="block text-xs font-semibold uppercase tracking-wider text-mute mb-1.5">${label}</label>
+    ${children}
+    ${error ? html`<p class="mt-1 text-xs text-blood">${error}</p>` : null}
+  </div>`;
+}
+function Modal({ onClose, children }) {
+  useEffect(() => {
+    const k = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', k);
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = prev; };
+  }, []);
+  return html`<div class="overlay" role="dialog" aria-modal="true" onClick=${(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div class="sheet">${children}</div>
+  </div>`;
+}
+function QR() {
+  const cells = useMemo(() => {
+    let s = 1337; const r = () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+    const N = 25, out = [];
+    const inFinder = (x, y) => (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (inFinder(x, y)) continue; if (r() > 0.52) out.push([x, y]); }
+    return out;
+  }, []);
+  const finder = (x, y) => html`<g key=${x + '-' + y}><rect x=${x} y=${y} width="7" height="7" fill="#111"/><rect x=${x + 1} y=${y + 1} width="5" height="5" fill="#fff"/><rect x=${x + 2} y=${y + 2} width="3" height="3" fill="#111"/></g>`;
+  return html`<svg viewBox="-1 -1 27 27" width="148" height="148" shapeRendering="crispEdges" role="img" aria-label="UPI QR code placeholder">
+    <rect x="-1" y="-1" width="27" height="27" fill="#fff"/>
+    ${cells.map(([x, y]) => html`<rect key=${x + '_' + y} x=${x} y=${y} width="1" height="1" fill="#111"/>`)}
+    ${finder(0, 0)}${finder(18, 0)}${finder(0, 18)}
+  </svg>`;
+}
+
+/* ---------- Pack card ---------- */
+function PackCard({ p, i, unlocked, onBuy, onView }) {
+  return html`<article class="card" style=${{ animationDelay: (i * 70) + 'ms' }}>
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-fire"><${Icon} name="flame" size=${13} />${p.tag}</span>
+        <h3 class="font-display text-xl font-bold leading-tight mt-1" style=${{ textWrap: 'balance' }}>${p.title}</h3>
+      </div>
+      ${unlocked ? html`<span class="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-ok border border-ok rounded px-2 py-1"><${Icon} name="unlock" size=${13} />Unlocked</span>` : null}
+    </div>
+    <${Stars} rating=${p.rating} reviews=${p.reviews} />
+    <p class="text-sm text-mute">${p.desc}</p>
+    <div class="text-sm flex gap-2 items-start min-w-0">
+      <span class="text-fire mt-0.5"><${Icon} name="phone" size=${16} /></span>
+      <span class="min-w-0"><span class="text-fg font-semibold">${brandText(p)}</span><span class="text-mute"> / ${p.ram.join(', ')} RAM</span></span>
+    </div>
+    <div>
+      <div class="flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-mute mb-2">
+        <${Icon} name=${unlocked ? 'unlock' : 'lock'} size=${13} />${unlocked ? 'Your settings' : 'Locked preview'}
+      </div>
+      <div class="grid grid-cols-2 gap-1.5">
+        ${FIELDS.map(([k, l]) => html`<div key=${k} class=${'slot ' + (unlocked ? 'open' : 'locked')}>
+          <span class="text-mute truncate">${l}</span><b>${unlocked && p.vals ? p.vals[k] : '•• ••'}</b>
+        </div>`)}
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 mt-auto pt-1">
+      <div class="font-display text-3xl font-bold text-gold">₹${p.price}</div>
+      ${unlocked
+        ? html`<button class="btn btn-ghost" onClick=${() => onView(p)}><${Icon} name="unlock" size=${16} />View</button>`
+        : html`<button class="btn btn-fire shine" onClick=${() => onBuy(p)}><${Icon} name="zap" size=${16} />Buy Now</button>`}
+    </div>
+  </article>`;
+}
+
+/* ---------- Checkout ---------- */
+function Checkout({ pack, upi, onClose, onPaid, toast }) {
+  const [f, setF] = useState({ name: '', contact: '', model: '', utr: '' });
+  const [err, setErr] = useState({});
+  const set = (k, v) => setF(s => Object.assign({}, s, { [k]: v }));
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const er = {}, c = f.contact.trim(), ph = c.replace(/[\s-]/g, '');
+    if (f.name.trim().length < 2) er.name = 'Enter your name.';
+    if (!(/^(\+?91)?[6-9]\d{9}$/.test(ph) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c))) er.contact = 'Enter a 10-digit WhatsApp number or an email.';
+    if (f.model.trim().length < 2) er.model = 'Enter your exact phone model, for example Redmi Note 12.';
+    if (!/^\d{12}$/.test(f.utr)) er.utr = 'The UTR is exactly 12 digits.';
+    setErr(er);
+    if (Object.keys(er).length) return;
+    setBusy(true);
+    const msg = await onPaid({ id: 'FF' + Date.now().toString(36).slice(-4).toUpperCase() + Math.random().toString(36).slice(2, 8).toUpperCase(), packId: pack.id, name: f.name.trim(), contact: c, model: f.model.trim(), utr: f.utr, status: 'pending', at: new Date().toISOString() });
+    if (msg) { setBusy(false); setErr({ submit: msg }); }
+  };
+  const copyUpi = async () => toast((await copyText(upi)) ? 'UPI ID copied' : 'Press and hold the UPI ID to copy it');
+  return html`<form onSubmit=${submit} noValidate>
+    <div class="flex items-start justify-between gap-3 p-4 border-b border-line">
+      <div class="min-w-0">
+        <div class="text-[11px] uppercase tracking-widest text-fire font-bold">Checkout</div>
+        <h2 class="font-display text-xl font-bold">${pack.title}</h2>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="font-display text-2xl font-bold text-gold">₹${pack.price}</span>
+        <button type="button" class="btn btn-ghost btn-sm" aria-label="Close checkout" onClick=${onClose}><${Icon} name="x" size=${16} /></button>
+      </div>
+    </div>
+    <div class="p-4 grid gap-4">
+      <div class="grid gap-3">
+        <div class="text-sm font-display font-bold uppercase tracking-wider text-mute">Step 1 / Your details</div>
+        <${Field} label="Customer name" id="c-name" error=${err.name}><input id="c-name" class="inp" autoComplete="name" value=${f.name} onChange=${(e) => set('name', e.target.value)} placeholder="Your name" /><//>
+        <${Field} label="WhatsApp number or email" id="c-contact" error=${err.contact}><input id="c-contact" class="inp" autoComplete="off" value=${f.contact} onChange=${(e) => set('contact', e.target.value)} placeholder="98765 43210 or you@mail.com" /><//>
+        <${Field} label="Exact phone model" id="c-model" error=${err.model}><input id="c-model" class="inp" value=${f.model} onChange=${(e) => set('model', e.target.value)} placeholder="Redmi Note 12, 6GB RAM" /><//>
+      </div>
+      <div class="grid gap-3">
+        <div class="text-sm font-display font-bold uppercase tracking-wider text-mute">Step 2 / Pay ₹${pack.price} with UPI</div>
+        <div class="flex gap-4 items-center flex-wrap bg-bg border border-line rounded-md p-3">
+          <div class="rounded overflow-hidden shrink-0"><${QR} /></div>
+          <div class="min-w-0 flex-1 grid gap-2" style=${{ minWidth: '12rem' }}>
+            <div class="text-xs text-mute">Scan with any UPI app, or pay to this UPI ID. The QR is a placeholder until you add your own.</div>
+            <div class="flex items-center gap-2">
+              <code class="flex-1 min-w-0 truncate bg-panel2 border border-line rounded px-3 py-2 text-gold font-semibold">${upi}</code>
+              <button type="button" class="btn btn-ghost btn-sm" onClick=${copyUpi}><${Icon} name="copy" size=${15} />Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid gap-3">
+        <div class="text-sm font-display font-bold uppercase tracking-wider text-mute">Step 3 / Verify payment</div>
+        <${Field} label="Enter 12-Digit UTR / Transaction ID" id="c-utr" error=${err.utr}>
+          <input id="c-utr" class="inp tracking-widest" inputMode="numeric" maxLength="12" value=${f.utr} onChange=${(e) => set('utr', e.target.value.replace(/\D/g, '').slice(0, 12))} placeholder="000000000000" />
+          <div class="text-xs text-mute mt-1 text-right">${f.utr.length}/12</div>
+        <//>
+        ${err.submit ? html`<p class="text-sm text-blood" role="alert">${err.submit}</p>` : null}
+        <button type="submit" disabled=${busy} class="btn btn-fire shine w-full" style=${{ opacity: busy ? .6 : 1 }}><${Icon} name="unlock" size=${17} />${busy ? 'Sending order...' : 'Verify & Unlock'}</button>
+        <p class="text-xs text-mute">Demo mode: any 12-digit number unlocks the pack. Your order goes to the seller as pending, and if the seller rejects it the pack locks again.</p>
+      </div>
+    </div>
+  </form>`;
+}
+
+/* ---------- Unlocked view ---------- */
+function Unlocked({ pack, order, fresh, onClose, toast }) {
+  const [img, setImg] = useState('');
+  const copyAll = async () => toast((await copyText(settingsText(pack, order))) ? 'All settings copied' : 'Could not copy. Screenshot this screen instead');
+  const makeImg = () => { try { setImg(makeCard(pack, order)); } catch (e) { toast('Could not build the card image'); } };
+  return html`<div>
+    <div class="flex items-start justify-between gap-3 p-4 border-b border-line">
+      <div class="min-w-0">
+        <div class="text-[11px] uppercase tracking-widest text-ok font-bold flex items-center gap-1.5"><${Icon} name=${'unlock'} size=${13} />${fresh ? 'Payment received, pack unlocked' : 'Unlocked pack'}</div>
+        <h2 class="font-display text-xl font-bold">${pack.title}</h2>
+        <div class="text-sm text-mute">${order.model} / Order ${order.id}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" aria-label="Close" onClick=${onClose}><${Icon} name="x" size=${16} /></button>
+    </div>
+    <div class="p-4 grid gap-4">
+      <div class="grid gap-1.5">
+        ${FIELDS.map(([k, l], i) => html`<div key=${k} class="flex items-center justify-between gap-3 bg-bg border border-line rounded px-3 py-2.5" style=${{ animation: 'fadeUp .4s ease both', animationDelay: (i * 45) + 'ms' }}>
+          <span class="text-mute font-semibold">${l}</span>
+          <b class="font-display text-2xl text-gold">${pack.vals[k]}</b>
+        </div>`)}
+      </div>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <button class="btn btn-fire" onClick=${copyAll}><${Icon} name="copy" size=${16} />Copy All Settings</button>
+        <button class="btn btn-ghost" onClick=${makeImg}><${Icon} name="image" size=${16} />Download as Card</button>
+      </div>
+      ${img ? html`<div class="grid gap-2">
+        <img src=${img} alt=${'Settings card for ' + pack.title} class="rounded border border-line mx-auto" style=${{ maxHeight: '60vh', width: 'auto' }} />
+        <p class="text-xs text-mute text-center">Press and hold the card (or right-click it) and choose Save image.</p>
+      </div>` : null}
+      <p class="text-xs text-mute flex items-center gap-1.5"><${Icon} name="clock" size=${13} />Order status: ${order.status}. The seller confirms your UTR, usually within a few minutes.</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- Admin ---------- */
+const emptyForm = () => ({ title: '', desc: '', brands: [], ram: [], price: '', vals: { general: '', redDot: '', scope2x: '', scope4x: '', sniper: '', freeLook: '', fireButton: '', dpi: '' } });
+function Admin({ allPacks, customIds, orders, live, onLogout, onStatus, onAddPack, onDeletePack, upi, setUpi, toast }) {
+  const [form, setForm] = useState(emptyForm());
+  const [msg, setMsg] = useState('');
+  const toggle = (key, v, order) => setForm(s => { const has = s[key].includes(v); const arr = has ? s[key].filter(x => x !== v) : s[key].concat(v); return Object.assign({}, s, { [key]: arr.sort((a, b) => order.indexOf(a) - order.indexOf(b)) }); });
+  const setVal = (k, v) => setForm(s => Object.assign({}, s, { vals: Object.assign({}, s.vals, { [k]: v }) }));
+  const add = (e) => {
+    e.preventDefault();
+    const price = Number(form.price);
+    if (form.title.trim().length < 3) return setMsg('Add a pack title.');
+    if (!form.brands.length) return setMsg('Pick at least one phone brand.');
+    if (!form.ram.length) return setMsg('Pick at least one RAM size.');
+    if (!(price >= 1 && price <= 9999)) return setMsg('Enter a price in rupees, for example 99.');
+    if (FIELDS.some(([k]) => !String(form.vals[k]).trim())) return setMsg('Fill in all eight sensitivity values.');
+    Promise.resolve(onAddPack({ id: 'c' + Date.now().toString(36), title: form.title.trim(), tag: 'New', brands: form.brands, ram: form.ram, price, rating: 4.5, reviews: 0, desc: form.desc.trim() || ('Custom pack for ' + form.brands.join(', ') + '.'), vals: form.vals }))
+      .then(() => { setForm(emptyForm()); setMsg(''); toast('Pack added to the store'); })
+      .catch((e) => setMsg(e && e.message ? e.message : 'Could not save the pack.'));
+  };
+  const setStatus = (id, status) => Promise.resolve(onStatus(id, status)).catch((e) => toast(e.message || 'Could not update the order'));
+  const titleOf = (id) => { const p = allPacks.find(x => x.id === id); return p ? p.title : 'Removed pack'; };
+  const pill = { pending: 'text-gold border-gold', approved: 'text-ok border-ok', rejected: 'text-blood border-blood' };
+  return html`<section id="admin" class="border-t border-line" style=${{ background: 'var(--panel)' }}>
+    <div class="wrap py-8 grid gap-8">
+      <div class="flex items-center gap-3 flex-wrap"><span class="text-fire"><${Icon} name="shield" size=${22} /></span><h2 class="font-display text-2xl font-bold">Admin panel</h2>
+        <span class=${'text-[11px] font-bold uppercase tracking-wider border rounded px-2 py-0.5 ' + (live ? 'text-ok border-ok' : 'text-gold border-gold')}>Live orders</span>
+        <button class="btn btn-ghost btn-sm ml-auto" onClick=${onLogout}>Log out</button></div>
+
+      <div class="grid gap-3">
+        <h3 class="font-display text-lg font-bold">Orders <span class="text-mute text-sm font-medium">(${orders.length})</span></h3>
+        <div class="noscroll-x border border-line rounded-md bg-bg">
+          <table class="tbl">
+            <thead><tr><th>Order</th><th>Customer</th><th>Phone model</th><th>WhatsApp / Email</th><th>UTR ID</th><th>Status</th></tr></thead>
+            <tbody>
+              ${orders.length === 0 ? html`<tr><td colspan="6" class="text-mute text-center py-6">No orders yet. New purchases appear here.</td></tr>` : orders.map(o => html`<tr key=${o.id}>
+                <td><div class="font-semibold">${o.id}</div><div class="text-xs text-mute">${titleOf(o.packId)}</div><div class="text-xs text-mute">${fmtTime(o.at)}</div></td>
+                <td>${o.name}</td>
+                <td>${o.model}</td>
+                <td class="break-all">${o.contact}</td>
+                <td><code class="text-gold">${o.utr}</code></td>
+                <td>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class=${'text-[11px] font-bold uppercase tracking-wider border rounded px-2 py-0.5 ' + pill[o.status]}>${o.status}</span>
+                    <button class=${'btn btn-sm ' + (o.status === 'approved' ? 'btn-ok' : 'btn-ghost')} onClick=${() => setStatus(o.id, 'approved')}><${Icon} name="check" size=${14} />Approve</button>
+                    <button class=${'btn btn-sm ' + (o.status === 'rejected' ? 'btn-bad' : 'btn-ghost')} onClick=${() => setStatus(o.id, 'rejected')}><${Icon} name="x" size=${14} />Reject</button>
+                  </div>
+                </td>
+              </tr>`)}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <form onSubmit=${add} class="grid gap-4 bg-bg border border-line rounded-md p-4 content-start" noValidate>
+          <h3 class="font-display text-lg font-bold flex items-center gap-2"><${Icon} name="plus" size=${18} />Add a sensitivity pack</h3>
+          <${Field} label="Title" id="a-title"><input id="a-title" class="inp" value=${form.title} onChange=${(e) => setForm(s => Object.assign({}, s, { title: e.target.value }))} placeholder="Pro Flick Pack" /><//>
+          <${Field} label="Description (optional)" id="a-desc"><input id="a-desc" class="inp" value=${form.desc} onChange=${(e) => setForm(s => Object.assign({}, s, { desc: e.target.value }))} placeholder="Who it is for and what it does" /><//>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-mute mb-1.5">Brand</div>
+            <div class="flex flex-wrap gap-2">${BRANDS.map(b => html`<button type="button" key=${b} class="chip" aria-pressed=${form.brands.includes(b)} onClick=${() => toggle('brands', b, BRANDS)}>${b}</button>`)}</div>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-mute mb-1.5">RAM</div>
+            <div class="flex flex-wrap gap-2">${RAMS.map(r => html`<button type="button" key=${r} class="chip" aria-pressed=${form.ram.includes(r)} onClick=${() => toggle('ram', r, RAMS)}>${r}</button>`)}</div>
+          </div>
+          <${Field} label="Price (₹)" id="a-price"><input id="a-price" class="inp" type="number" inputMode="numeric" min="1" max="9999" value=${form.price} onChange=${(e) => setForm(s => Object.assign({}, s, { price: e.target.value }))} placeholder="99" /><//>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-mute mb-1.5">Sensitivity values</div>
+            <div class="grid grid-cols-2 gap-3">
+              ${FIELDS.map(([k, l]) => html`<${Field} key=${k} label=${l} id=${'a-' + k}><input id=${'a-' + k} class="inp" value=${form.vals[k]} onChange=${(e) => setVal(k, e.target.value)} placeholder=${k === 'dpi' ? '480' : '90'} /><//>`)}
+            </div>
+          </div>
+          ${msg ? html`<p class="text-sm text-blood">${msg}</p>` : null}
+          <button type="submit" class="btn btn-fire"><${Icon} name="plus" size=${16} />Publish pack</button>
+        </form>
+
+        <div class="grid gap-6 content-start">
+          <div class="bg-bg border border-line rounded-md p-4 grid gap-3">
+            <h3 class="font-display text-lg font-bold">Payment UPI ID</h3>
+            <input id="a-upi" key=${upi} class="inp" aria-label="UPI ID" defaultValue=${upi} onBlur=${(e) => { const v = e.target.value.trim(); if (v && v !== upi) setUpi(v); }} />
+            <p class="text-xs text-mute">Shown to buyers at checkout. Saves when you leave the field.</p>
+          </div>
+          <div class="bg-bg border border-line rounded-md p-4 grid gap-3">
+            <h3 class="font-display text-lg font-bold">Packs in store (${allPacks.length})</h3>
+            <ul class="grid gap-2">
+              ${allPacks.map(p => html`<li key=${p.id} class="flex items-center justify-between gap-2 border border-line rounded px-3 py-2">
+                <div class="min-w-0"><div class="font-semibold truncate">${p.title}</div><div class="text-xs text-mute">₹${p.price} / ${brandText(p)}</div></div>
+                ${customIds.includes(p.id)
+                  ? html`<button class="btn btn-bad btn-sm" aria-label=${'Delete ' + p.title} onClick=${() => onDeletePack(p.id)}><${Icon} name="trash" size=${14} /></button>`
+                  : html`<span class="text-[11px] text-mute uppercase tracking-wider">Built-in</span>`}
+              </li>`)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- App ---------- */
+async function request(url, opts) {
+  const r = await fetch(url, opts);
+  let d = null; try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw Object.assign(new Error((d && d.error) || 'Something went wrong. Try again.'), { status: r.status });
+  return d;
+}
+
+function AdminLogin({ onLogin }) {
+  const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const go = async (e) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try { await onLogin(pw); } catch (x) { setErr(x.message); setBusy(false); }
+  };
+  return html`<section id="admin" class="border-t border-line" style=${{ background: 'var(--panel)' }}>
+    <form onSubmit=${go} class="wrap py-10 grid gap-4 max-w-md">
+      <div class="flex items-center gap-3"><span class="text-fire"><${Icon} name="shield" size=${22} /></span><h2 class="font-display text-2xl font-bold">Admin login</h2></div>
+      <${Field} label="Password" id="admin-pw" error=${err}><input id="admin-pw" type="password" class="inp" autoComplete="current-password" value=${pw} onChange=${(e) => setPw(e.target.value)} /><//>
+      <button type="submit" disabled=${busy} class="btn btn-fire"><${Icon} name="unlock" size=${16} />${busy ? 'Checking...' : 'Log in'}</button>
+    </form>
+  </section>`;
+}
+
+function App() {
+  const [packs, setPacks] = useState([]);
+  const [loadState, setLoadState] = useState('loading');
+  const [upi, setUpi] = useState('yourname@upi');
+  const [mine, setMine] = useState(() => load('mine2', []));      /* [{id, token, packId, model, at}] */
+  const [unlocked, setUnlocked] = useState({});                   /* orderId -> {status, vals} */
+  const [brand, setBrand] = useState('All');
+  const [ram, setRam] = useState('All');
+  const [q, setQ] = useState('');
+  const [modal, setModal] = useState(null);
+  const [admin, setAdmin] = useState(false);
+  const [adminToken, setAdminToken] = useState(() => { try { return sessionStorage.getItem('hl-admin') || ''; } catch (e) { return ''; } });
+  const [adminOrders, setAdminOrders] = useState([]);
+  const [toastMsg, setToastMsg] = useState('');
+  const tRef = useRef(0);
+  const mineRef = useRef(mine); mineRef.current = mine;
+  const toast = (m) => { setToastMsg(m); clearTimeout(tRef.current); tRef.current = setTimeout(() => setToastMsg(''), 2400); };
+
+  useEffect(() => save('mine2', mine), [mine]);
+
+  const loadPacks = async () => {
+    try { const d = await request('/api/packs'); setPacks(d.packs); setUpi(d.upi); setLoadState('ready'); }
+    catch (e) { setLoadState((s) => s === 'ready' ? s : 'error'); }
+  };
+  useEffect(() => { loadPacks(); }, []);
+
+  /* Refresh the status and settings of this buyer's orders on load and every 20 seconds */
+  const refreshMine = async () => {
+    const list = mineRef.current; if (!list.length) return;
+    const res = await Promise.all(list.map((o) => request('/api/orders/' + o.id, { headers: { 'x-order-token': o.token } }).then((d) => [o.id, d]).catch((e) => [o.id, e.status === 404 ? 'gone' : null])));
+    setUnlocked((u) => { const n = Object.assign({}, u); res.forEach(([id, d]) => { if (d && d !== 'gone') n[id] = { status: d.status, vals: d.vals }; }); return n; });
+    const gone = res.filter(([, d]) => d === 'gone').map(([id]) => id);
+    if (gone.length) setMine((m) => m.filter((o) => !gone.includes(o.id)));
+  };
+  useEffect(() => { refreshMine(); const t = setInterval(refreshMine, 20000); return () => clearInterval(t); }, []);
+
+  /* Admin data */
+  const adminFetch = (url, opts) => request(url, Object.assign({}, opts, { headers: Object.assign({ authorization: 'Bearer ' + adminToken, 'content-type': 'application/json' }, opts && opts.headers) }));
+  const logout = () => { try { sessionStorage.removeItem('hl-admin'); } catch (e) {} setAdminToken(''); setAdminOrders([]); };
+  const loadAdminOrders = async () => {
+    try { const d = await adminFetch('/api/admin/orders'); setAdminOrders(d.orders); }
+    catch (e) { if (e.status === 401) { logout(); toast('Admin session expired. Log in again.'); } }
+  };
+  useEffect(() => {
+    if (!admin || !adminToken) return;
+    loadAdminOrders(); const t = setInterval(loadAdminOrders, 15000); return () => clearInterval(t);
+  }, [admin, adminToken]);
+  useEffect(() => { if (admin) { const el = document.getElementById('admin'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, [admin, adminToken]);
+
+  const login = async (password) => {
+    const d = await request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) });
+    try { sessionStorage.setItem('hl-admin', d.token); } catch (e) {}
+    setAdminToken(d.token);
+  };
+  const onStatus = async (id, status) => { await adminFetch('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) }); await loadAdminOrders(); };
+  const onAddPack = async (p) => { await adminFetch('/api/admin/packs', { method: 'POST', body: JSON.stringify(p) }); await loadPacks(); };
+  const onDeletePack = async (id) => { try { await adminFetch('/api/admin/packs/' + id, { method: 'DELETE' }); await loadPacks(); toast('Pack removed'); } catch (e) { toast(e.message); } };
+  const saveUpi = async (v) => { try { await adminFetch('/api/admin/settings', { method: 'PUT', body: JSON.stringify({ upi: v }) }); setUpi(v); toast('UPI ID saved'); } catch (e) { toast(e.message); } };
+
+  const orderFor = (packId) => mine.find((o) => o.packId === packId && unlocked[o.id] && unlocked[o.id].status !== 'rejected');
+  const withVals = (p) => { const o = orderFor(p.id); const u = o && unlocked[o.id]; return u && u.vals ? Object.assign({}, p, { vals: u.vals }) : p; };
+
+  const filtered = useMemo(() => packs.filter(p => {
+    if (brand !== 'All' && !p.brands.includes(brand)) return false;
+    if (ram !== 'All' && !p.ram.includes(ram)) return false;
+    const s = q.trim().toLowerCase();
+    return !s || (p.title + ' ' + p.brands.join(' ') + ' ' + p.desc).toLowerCase().includes(s);
+  }), [packs, brand, ram, q]);
+  const reset = () => { setBrand('All'); setRam('All'); setQ(''); };
+
+  /* Resolves to an error message when the order could not be placed */
+  const onPaid = async (order) => {
+    try {
+      const d = await request('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(order) });
+      const rec = { id: d.id, token: d.token, packId: order.packId, model: order.model, at: new Date().toISOString() };
+      setMine((m) => [rec].concat(m));
+      setUnlocked((u) => Object.assign({}, u, { [d.id]: { status: d.status, vals: d.vals } }));
+      setModal({ type: 'view', packId: order.packId, orderId: d.id, fresh: true });
+    } catch (e) { return e.status ? e.message : 'We could not reach the server. Check your internet and try again.'; }
+  };
+
+  const modalPackBase = modal && packs.find(p => p.id === modal.packId);
+  const modalRec = modal && modal.type === 'view' ? mine.find(o => o.id === modal.orderId) : null;
+  const modalU = modalRec ? unlocked[modalRec.id] : null;
+  const modalPack = modalPackBase && modalU && modalU.vals ? Object.assign({}, modalPackBase, { vals: modalU.vals }) : modalPackBase;
+  const modalOrder = modalRec ? { id: modalRec.id, model: modalRec.model, status: modalU ? modalU.status : 'pending' } : null;
+  const close = () => setModal(null);
+
+  return html`<div>
+    <header class="hdr"><div class="wrap flex items-center justify-between gap-3 py-3">
+      <a href="#store" class="flex items-center gap-2.5 font-display font-bold tracking-wide text-lg">
+        <span class="grid place-items-center w-9 h-9 rounded" style=${{ background: 'linear-gradient(135deg,#ff7a1f,#ffb02e)', color: 'var(--ink)' }}><${Icon} name="crosshair" size=${20} /></span>
+        HEADSHOT<span class="text-fire">LAB</span>
+      </a>
+      <a href="#store" class="btn btn-ghost btn-sm">Packs<${Icon} name="arrow" size=${14} /></a>
+    </div></header>
+
+    <section class="hero">
+      <div class="wrap relative py-10 sm:py-14 grid gap-8 md:grid-cols-[1.25fr_.75fr] items-center">
+        <div class="min-w-0 grid gap-5" style=${{ animation: 'fadeUp .6s ease both' }}>
+          <span class="inline-flex items-center gap-2 w-fit text-xs font-bold uppercase tracking-widest text-gold border border-line bg-panel rounded-full px-3 py-1.5"><${Icon} name="flame" size=${14} />Free Fire sensitivity and HUD packs</span>
+          <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.05]" style=${{ textWrap: 'balance' }}>One-Tap <span class="grad">Headshot</span> Sensitivity Packs</h1>
+          <p class="text-mute text-base sm:text-lg max-w-xl">Dialed-in General, Red Dot, scope, Free Look and DPI values matched to your phone's brand and RAM. Pay with UPI, enter your UTR, copy the numbers.</p>
+          <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-fg">
+            <span class="inline-flex items-center gap-1.5"><span class="text-fire"><${Icon} name="zap" size=${16} /></span>Instant unlock</span>
+            <span class="inline-flex items-center gap-1.5"><span class="text-fire"><${Icon} name="qr" size=${16} /></span>UPI payments</span>
+            <span class="inline-flex items-center gap-1.5"><span class="text-fire"><${Icon} name="copy" size=${16} /></span>Copy or save as card</span>
+          </div>
+        </div>
+        <div class="hidden md:grid place-items-center" aria-hidden="true">
+          <svg viewBox="0 0 240 240" width="280" height="280" class="pulse">
+            <g class="ring" fill="none" stroke="#ff6a1a" strokeWidth="2"><circle cx="120" cy="120" r="104" strokeDasharray="6 10"/></g>
+            <g class="ring2" fill="none" stroke="#ffc233" strokeWidth="1.5"><circle cx="120" cy="120" r="78" strokeDasharray="30 12"/></g>
+            <g stroke="#ff6a1a" strokeWidth="3" strokeLinecap="round"><line x1="120" y1="6" x2="120" y2="44"/><line x1="120" y1="196" x2="120" y2="234"/><line x1="6" y1="120" x2="44" y2="120"/><line x1="196" y1="120" x2="234" y2="120"/></g>
+            <circle cx="120" cy="120" r="30" fill="none" stroke="#eef0f6" strokeWidth="1.5" opacity=".7"/>
+            <circle cx="120" cy="120" r="6" fill="#ff3b30"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wrap relative pb-10" id="finder">
+        <div class="bg-panel border border-line rounded-md p-4 grid gap-4" style=${{ boxShadow: '0 10px 50px rgba(0,0,0,.4)' }}>
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="font-display font-bold text-lg flex items-center gap-2"><span class="text-fire"><${Icon} name="sliders" size=${18} /></span>Device finder</h2>
+            <button class="text-sm text-mute hover:text-fg underline underline-offset-4" onClick=${reset}>Reset</button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-mute"><${Icon} name="search" size=${18} /></span>
+            <input class="inp" style=${{ paddingLeft: '2.4rem' }} aria-label="Search packs" value=${q} onChange=${(e) => setQ(e.target.value)} placeholder="Search by pack or phone, e.g. Redmi, one-tap" />
+          </div>
+          <div class="grid gap-3">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-mute mb-2">Phone brand</div>
+              <div class="flex gap-2 overflow-x-auto sm:flex-wrap pb-1" style=${{ minWidth: 0 }}>
+                ${['All'].concat(BRANDS).map(b => html`<button key=${b} class="chip" aria-pressed=${brand === b} onClick=${() => setBrand(b)}>${b}</button>`)}
+              </div>
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-widest text-mute mb-2">RAM</div>
+              <div class="flex gap-2 overflow-x-auto sm:flex-wrap pb-1" style=${{ minWidth: 0 }}>
+                ${['All'].concat(RAMS).map(r => html`<button key=${r} class="chip" aria-pressed=${ram === r} onClick=${() => setRam(r)}>${r}</button>`)}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main id="store" class="wrap py-10">
+      <div class="flex items-end justify-between gap-3 mb-6">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold">Sensitivity store</h2>
+          <p class="text-mute text-sm mt-1">${loadState === 'ready' ? filtered.length + ' of ' + packs.length + ' packs' + (brand !== 'All' ? ' for ' + brand : '') + (ram !== 'All' ? ' with ' + ram + ' RAM' : '') : ' '}</p>
+        </div>
+      </div>
+      ${loadState === 'loading' ? html`<p class="text-mute">Loading packs...</p>` : null}
+      ${loadState === 'error' ? html`<div class="border border-dashed border-line rounded-md p-10 text-center grid gap-3 justify-items-center">
+          <h3 class="font-display text-xl font-bold">Could not load the packs</h3>
+          <p class="text-mute text-sm">Check your internet connection and try again.</p>
+          <button class="btn btn-ghost" onClick=${loadPacks}>Try again</button></div>` : null}
+      ${loadState === 'ready' && filtered.length === 0
+        ? html`<div class="border border-dashed border-line rounded-md p-10 text-center grid gap-3 justify-items-center">
+            <span class="text-mute"><${Icon} name="phone" size=${32} /></span>
+            <h3 class="font-display text-xl font-bold">No pack matches ${brand !== 'All' ? brand : 'that'}${ram !== 'All' ? ' + ' + ram : ''} yet</h3>
+            <p class="text-mute text-sm max-w-md">Try a different RAM size or brand. New packs are added regularly.</p>
+            <button class="btn btn-ghost" onClick=${reset}>Reset filters</button>
+          </div>`
+        : null}
+      ${loadState === 'ready' && filtered.length > 0 ? html`<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            ${filtered.map((p, i) => html`<${PackCard} key=${p.id} p=${withVals(p)} i=${i} unlocked=${!!orderFor(p.id)}
+              onBuy=${(pk) => setModal({ type: 'checkout', packId: pk.id })}
+              onView=${(pk) => setModal({ type: 'view', packId: pk.id, orderId: orderFor(pk.id).id })} />`)}
+          </div>` : null}
+    </main>
+
+    ${admin && !adminToken ? html`<${AdminLogin} onLogin=${login} />` : null}
+    ${admin && adminToken ? html`<${Admin} allPacks=${packs} customIds=${packs.map(c => c.id)} orders=${adminOrders} live=${true}
+      onStatus=${onStatus} onAddPack=${onAddPack} onDeletePack=${onDeletePack} upi=${upi} setUpi=${saveUpi} toast=${toast} onLogout=${logout} />` : null}
+
+    <footer class="border-t border-line">
+      <div class="wrap py-6 flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+        <p class="text-xs text-mute max-w-xl">Headshot Lab is an independent seller and is not affiliated with Garena. Free Fire is a trademark of Garena. Results vary with device, ping and play style.</p>
+        <button class="btn btn-ghost btn-sm self-start" aria-pressed=${admin} onClick=${() => setAdmin(a => !a)}><${Icon} name="shield" size=${15} />${admin ? 'Hide admin' : 'Admin panel'}</button>
+      </div>
+    </footer>
+
+    ${modal && modalPackBase && modal.type === 'checkout' ? html`<${Modal} onClose=${close}><${Checkout} pack=${modalPackBase} upi=${upi} onClose=${close} onPaid=${onPaid} toast=${toast} /><//>` : null}
+    ${modal && modalPack && modalOrder ? html`<${Modal} onClose=${close}><${Unlocked} pack=${modalPack} order=${modalOrder} fresh=${!!modal.fresh} onClose=${close} toast=${toast} /><//>` : null}
+    ${toastMsg ? html`<div class="toast" role="status">${toastMsg}</div>` : null}
+  </div>`;
+}
+
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+
+</script>
+</body>
+</html>
